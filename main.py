@@ -1,0 +1,48 @@
+"""Sum of squares of the even integers on one line.
+
+The grader places the test line in the only file under /input
+(/input/<id>.in) and reads the answer from /output/<id>.out.
+Integers may have up to 1000 digits and there may be up to
+500,000 of them, so parity is decided from the last decimal
+digit of each token: odd tokens are skipped without ever being
+converted, and even tokens are squared with Python's exact
+big integers.
+"""
+
+import os
+import sys
+
+EVEN_LAST_DIGITS = frozenset((48, 50, 52, 54, 56))  # '0' '2' '4' '6' '8'
+
+
+def even_square_sum(data: bytes) -> int:
+    total = 0
+    even_digits = EVEN_LAST_DIGITS
+    for token in data.split():
+        if token[-1] in even_digits:
+            value = int(token)
+            total += value * value
+    return total
+
+
+def main() -> None:
+    input_dir = "/input"
+    if os.path.isdir(input_dir):
+        names = [n for n in os.listdir(input_dir) if n.endswith(".in")]
+        if not names:
+            names = os.listdir(input_dir)
+        name = sorted(names)[0]
+        with open(os.path.join(input_dir, name), "rb") as handle:
+            data = handle.read()
+        answer = str(even_square_sum(data)) + "\n"
+        os.makedirs("/output", exist_ok=True)
+        out_name = name[:-3] + ".out" if name.endswith(".in") else name + ".out"
+        with open(os.path.join("/output", out_name), "w") as handle:
+            handle.write(answer)
+    else:
+        data = sys.stdin.buffer.read()
+        sys.stdout.write(str(even_square_sum(data)) + "\n")
+
+
+if __name__ == "__main__":
+    main()
