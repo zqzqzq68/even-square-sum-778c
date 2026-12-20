@@ -28,7 +28,8 @@ def even_square_sum(data: bytes) -> int:
 
 
 def main() -> None:
-    input_dir = "/input"
+    input_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     if os.path.isdir(input_dir):
         entries = [e.name for e in os.scandir(input_dir) if e.is_file()]
         names = [n for n in entries if n.endswith(".in")] or entries
@@ -36,9 +37,9 @@ def main() -> None:
         with open(os.path.join(input_dir, name), "rb") as handle:
             data = handle.read()
         answer = str(even_square_sum(data)) + "\n"
-        os.makedirs("/output", exist_ok=True)
+        os.makedirs(output_dir, exist_ok=True)
         out_name = name[:-3] + ".out" if name.endswith(".in") else name + ".out"
-        with open(os.path.join("/output", out_name), "w") as handle:
+        with open(os.path.join(output_dir, out_name), "w") as handle:
             handle.write(answer)
     else:
         data = sys.stdin.buffer.read()
