@@ -16,6 +16,8 @@ EVEN_LAST_DIGITS = frozenset((48, 50, 52, 54, 56))  # '0' '2' '4' '6' '8'
 
 
 def even_square_sum(data: bytes) -> int:
+    if data.startswith(b"\xef\xbb\xbf"):  # tolerate a leading BOM
+        data = data[3:]
     total = 0
     even_digits = EVEN_LAST_DIGITS
     for token in data.split():
@@ -28,9 +30,8 @@ def even_square_sum(data: bytes) -> int:
 def main() -> None:
     input_dir = "/input"
     if os.path.isdir(input_dir):
-        names = [n for n in os.listdir(input_dir) if n.endswith(".in")]
-        if not names:
-            names = os.listdir(input_dir)
+        entries = [e.name for e in os.scandir(input_dir) if e.is_file()]
+        names = [n for n in entries if n.endswith(".in")] or entries
         name = sorted(names)[0]
         with open(os.path.join(input_dir, name), "rb") as handle:
             data = handle.read()
